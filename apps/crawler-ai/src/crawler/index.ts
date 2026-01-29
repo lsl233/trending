@@ -5,7 +5,7 @@ import { ZhihuCrawler } from './zhihu'
 import { XiaohongshuCrawler } from './xiaohongshu'
 import type { CrawlerResult, BaseCrawler } from './base'
 
-const crawlers: Record<Platform, new () => BaseCrawler> = {
+const crawlers: Record<Platform, new (platform: Platform) => BaseCrawler> = {
   weibo: WeiboCrawler,
   zhihu: ZhihuCrawler,
   xiaohongshu: XiaohongshuCrawler,
@@ -25,7 +25,7 @@ export async function crawl(platform: Platform): Promise<CrawlerResult> {
       error: `Unknown platform: ${platform}`,
     }
   }
-  const crawler = new CrawlerClass()
+  const crawler = new CrawlerClass(platform)
   return crawler.crawl()
 }
 

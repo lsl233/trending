@@ -41,10 +41,6 @@ async function runCrawlTask(): Promise<void> {
 async function main(): Promise<void> {
   console.log('Starting crawler-ai service...')
 
-  // 初始化数据库
-  await initSchema()
-  console.log('Database initialized')
-
   // 注册任务
   addTask(runCrawlTask)
 

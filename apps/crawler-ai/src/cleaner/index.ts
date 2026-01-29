@@ -29,6 +29,6 @@ export function cleanItems<T extends { title?: string; content?: string; heat?: 
       ...item,
       title: item.title ? cleanTitle(item.title) : item.title,
       content: item.content ? cleanContent(item.content) : item.content,
-      heat: item.heat ? extractHeat(item.heat) : item.heat,
+      heat: typeof item.heat === 'string' || typeof item.heat === 'number' ? extractHeat(item.heat) : item.heat,
     }))
 }

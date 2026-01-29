@@ -1,7 +1,7 @@
 // AI 总结模块
 import { config } from '../config'
 
-interface SummarizeResult {
+export interface SummarizeResult {
   summary: string
   keywords: string[]
 }

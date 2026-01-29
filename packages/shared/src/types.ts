@@ -1,6 +1,6 @@
 // 共享类型定义
 
-export type Platform = 'weibo' | 'zhihu' | 'hupu' | 'douyin' | 'bilibili' | 'all'
+export type Platform = 'weibo' | 'zhihu' | 'hupu' | 'douyin' | 'bilibili' | 'xiaohongshu' | 'all'
 
 export interface PlatformConfig {
   name: string
@@ -14,6 +14,7 @@ export const PLATFORM_CONFIGS: Record<Platform, PlatformConfig> = {
   hupu: { name: '虎扑', color: '#d32f2f', icon: '🏀' },
   douyin: { name: '抖音', color: '#fe2c55', icon: '🎵' },
   bilibili: { name: 'B站', color: '#fb7299', icon: '📺' },
+  xiaohongshu: { name: '小红书', color: '#ff2442', icon: '📖' },
   all: { name: '全部', color: '#666', icon: '🌐' },
 } as const
 
