@@ -4,10 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --hot src/index.ts & bun run watch:css",
-    "build:css": "bunx @tailwindcss/cli -i src/assets/css/*.css -o src/static/css/*.css",
+    "build:css": "bunx @tailwindcss/cli -i src/assets/css/*.css -o src/static/css/*.css -m",
     "build:js": "bun build src/assets/js/main.ts --outdir src/static/js --target browser",
     "build": "bun run build:css && bun run build:js",
-    "watch:css": "bunx @tailwindcss/cli -i src/assets/css/*.css -o src/static/css/*.css --watch",
+    "watch:css": "bunx @tailwindcss/cli -i src/assets/css/home.css -o src/static/css/home.css --watch",
     "watch:js": "bun build src/assets/js/main.ts --outdir src/static/js --target browser --watch",
     "test": "vitest"
   },
