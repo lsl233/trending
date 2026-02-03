@@ -15,6 +15,10 @@ export interface CrawlerResult {
   error?: string
 }
 
+export interface CrawlerOptions extends RequestInit {
+  timeout?: number
+}
+
 export abstract class BaseCrawler {
   protected platform: Platform
 
@@ -24,10 +28,13 @@ export abstract class BaseCrawler {
 
   abstract crawl(): Promise<CrawlerResult>
 
-  protected async fetchWithTimeout(url: string, timeout = 30000): Promise<Response> {
+  protected async fetchWithTimeout(url: string, options: CrawlerOptions = {}): Promise<Response> {
     const controller = new AbortController()
-    const id = setTimeout(() => controller.abort(), timeout)
-    const response = await fetch(url, { signal: controller.signal })
+    const id = setTimeout(() => controller.abort(), options.timeout || 30000)
+    const response = await fetch(url, {
+      signal: controller.signal,
+      ...options
+    })
     clearTimeout(id)
     return response
   }

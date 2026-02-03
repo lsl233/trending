@@ -1,0 +1,57 @@
+{
+  "usableSessionsCount": 2,
+  "retiredSessionsCount": 0,
+  "sessions": [
+    {
+      "id": "session_9dKxlbnfOs",
+      "cookieJar": {
+        "version": "tough-cookie@6.0.0",
+        "storeType": "MemoryCookieStore",
+        "rejectPublicSuffixes": true,
+        "enableLooseMode": false,
+        "allowSpecialUseDomain": true,
+        "prefixSecurity": "silent",
+        "cookies": []
+      },
+      "userData": {},
+      "maxErrorScore": 3,
+      "errorScoreDecrement": 0.5,
+      "expiresAt": "2026-02-03T06:09:09.446Z",
+      "createdAt": "2026-02-03T05:19:09.446Z",
+      "usageCount": 0,
+      "maxUsageCount": 50,
+      "errorScore": 0
+    },
+    {
+      "id": "session_RmmnK4jqK6",
+      "cookieJar": {
+        "version": "tough-cookie@6.0.0",
+        "storeType": "MemoryCookieStore",
+        "rejectPublicSuffixes": true,
+        "enableLooseMode": false,
+        "allowSpecialUseDomain": true,
+        "prefixSecurity": "silent",
+        "cookies": [
+          {
+            "key": "SUBP",
+            "value": "0033WrSXqPxfM725Ws9jqgMF55529P9D9W58fVH2OXae_edoDBP_l6rA5JpX5KMhUgL.Foq0eozE1K-fS022dJLoIEXLxKBLBonLB-BLxKBLBonL1-eLxK-LBKBLBKMLxK-L1-eL1-qLxKnLBo2LB-2t",
+            "expires": "2026-02-03T06:09:17.053Z",
+            "domain": "weibo.com",
+            "path": "/",
+            "hostOnly": false,
+            "creation": "2026-02-03T05:19:17.054Z",
+            "lastAccessed": "2026-02-03T05:19:17.054Z"
+          }
+        ]
+      },
+      "userData": {},
+      "maxErrorScore": 3,
+      "errorScoreDecrement": 0.5,
+      "expiresAt": "2026-02-03T06:09:09.448Z",
+      "createdAt": "2026-02-03T05:19:09.448Z",
+      "usageCount": 1,
+      "maxUsageCount": 50,
+      "errorScore": 0
+    }
+  ]
+}
