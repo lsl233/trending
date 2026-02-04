@@ -1,8 +1,12 @@
-import { trendingHistoryRepository } from '@/models/trending-history.model'
-import { TrendingHistoryWithTopic } from '@/models/trending-history.model'
+import { trendingHistoryRepository } from '@trending/db'
+import type { TrendingHistoryWithTopic } from '@trending/db/types'
 
 export const trendingHistoryService = {
-  getHistoriesWithTopicByBatchId: async (batchId: string): Promise<TrendingHistoryWithTopic[]> => {
-    return trendingHistoryRepository.getHistoriesWithTopicByBatchId(batchId)
+  getHistoriesWithTopicByBatchId: async (batchId: number): Promise<TrendingHistoryWithTopic[]> => {
+    return trendingHistoryRepository.getWithTopicByBatchId(batchId)
+  },
+
+  getHistoriesWithTopicByBatchIdAndSource: async (batchId: number, source: string): Promise<TrendingHistoryWithTopic[]> => {
+    return trendingHistoryRepository.getWithTopicByBatchIdAndSource(batchId, source)
   }
 }

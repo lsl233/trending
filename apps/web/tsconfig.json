@@ -15,7 +15,9 @@
     "jsxImportSource": "hono/jsx",
     "paths": {
       "@/*": ["./src/*"],
-      "@trending/shared": ["../../packages/shared/src"]
+      "@trending/shared": ["../../packages/shared/src"],
+      "@trending/db": ["../../packages/db/src"],
+      "@trending/db/*": ["../../packages/db/src/*"]
     },
     "baseUrl": "."
   },

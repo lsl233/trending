@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { getDatabase, testConnection } from '@/lib/db'
+import { getSql, testConnection } from '@trending/db'
 
 const dbTest = new Hono()
 
@@ -10,10 +10,10 @@ dbTest.get('/test', async (c) => {
 
 dbTest.get('/version', async (c) => {
   try {
-    const db = getDatabase()
+    const db = getSql()
     const result = await db`SELECT version()`
     return c.json({ success: true, data: result[0] })
-  } catch (error) {
+  } catch {
     return c.json({ success: false, error: 'Failed to get database version' }, 500)
   }
 })

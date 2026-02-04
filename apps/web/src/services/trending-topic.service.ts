@@ -1,5 +1,5 @@
-import { trendingTopicRepository } from '@/models/trending-topic.model'
-import { TrendingTopic, CreateTrendingTopicDto, UpdateTrendingTopicDto } from '@/models/trending-topic.model'
+import { trendingTopicRepository } from '@trending/db'
+import type { TrendingTopic, InsertTrendingTopic, UpdateTrendingTopic } from '@trending/db/types'
 
 export const trendingTopicService = {
   getAllTopics: async (): Promise<TrendingTopic[]> => {
@@ -10,19 +10,19 @@ export const trendingTopicService = {
     return trendingTopicRepository.findById(id)
   },
 
-  getTopicByUniqueKey: async (uniqueKey: string): Promise<TrendingTopic | undefined> => {
-    return trendingTopicRepository.findByUniqueKey(uniqueKey)
+  getTopicByUrl: async (url: string): Promise<TrendingTopic | undefined> => {
+    return trendingTopicRepository.findByUrl(url)
   },
 
-  getTopicsBySource: async (source: string): Promise<TrendingTopic[]> => {
-    return trendingTopicRepository.findBySource(source)
+  getTopicsByPlatform: async (platform: string): Promise<TrendingTopic[]> => {
+    return trendingTopicRepository.findByPlatform(platform)
   },
 
-  createTopic: async (dto: CreateTrendingTopicDto): Promise<TrendingTopic> => {
+  createTopic: async (dto: InsertTrendingTopic): Promise<TrendingTopic> => {
     return trendingTopicRepository.create(dto)
   },
 
-  updateTopic: async (id: number, dto: UpdateTrendingTopicDto): Promise<TrendingTopic | undefined> => {
+  updateTopic: async (id: number, dto: UpdateTrendingTopic): Promise<TrendingTopic | undefined> => {
     return trendingTopicRepository.update(id, dto)
   },
 
@@ -35,6 +35,6 @@ export const trendingTopicService = {
   },
 
   getTopicsByBatch: async (batchId: number): Promise<TrendingTopic[]> => {
-    return trendingTopicRepository.getTopicsByBatch(batchId)
+    return trendingTopicRepository.getByBatch(batchId)
   }
 }

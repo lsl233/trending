@@ -1,8 +1,8 @@
-import { crawlBatchRepository } from '@/models/crawl-batch.model'
-import { CrawlBatch } from '@/models/crawl-batch.model'
+import { crawlBatchRepository } from '@trending/db'
+import type { CrawlBatch } from '@trending/db/types'
 
 export const crawlBatchService = {
-  getLatestBatch: async (): Promise<CrawlBatch> => {
-    return crawlBatchRepository.getLatestBatch()
+  getLatestBatch: async (): Promise<CrawlBatch | undefined> => {
+    return crawlBatchRepository.findLatest()
   }
 }

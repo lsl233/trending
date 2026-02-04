@@ -4,22 +4,30 @@ import type { FC } from 'hono/jsx'
 import type { TrendingHistoryWithTopic } from '@/models/trending-history.model'
 import { formatTime } from '@/utils/time'
 
-export const Home: FC<{ latestBatch: CrawlBatch, histories: TrendingHistoryWithTopic[] }> = ({ latestBatch, histories }) => {
-  const htmlContent = marked.parse(latestBatch.aiContent, { async: false }) as string
-  console.log(latestBatch.createdAt, 'histories')
+export const Home: FC<{ latestBatch: CrawlBatch | null, histories: TrendingHistoryWithTopic[] }> = ({ latestBatch, histories }) => {
+  if (!latestBatch) {
+    return (
+      <>
+        <title>暂无数据</title>
+        <div className="min-h-screen bg-white flex items-center justify-center">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-slate-900 mb-4">暂无数据</h1>
+            <p className="text-slate-500">请稍后再试</p>
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  const htmlContent = marked.parse(latestBatch.aiSummary || '', { async: false }) as string
+
   return (
     <>
-      <title>{latestBatch.aiTitle.replace('## ', '')}</title>
+      <title>{latestBatch.aiSummary?.replace('## ', '') || '热榜分析'}</title>
       <link rel="stylesheet" href="/static/css/home.css" />
 
       <div className="min-h-screen bg-white">
-        {/* 顶部导航/背景装饰（可选） */}
-        {/* <div className="h-1 bg-gradient-to-r from-orange-400 to-red-500 w-full" /> */}
-
-        {/* 主容器：在 lg 屏幕下使用 grid，在移动端是正常的块级布局 */}
         <div className="max-w-[1200px] mx-auto px-6 py-12 lg:grid lg:grid-cols-[340px_1fr] lg:gap-16">
-
-          {/* 左侧：独立榜单模块 */}
           <aside className="mb-12 lg:mb-0 lg:sticky lg:top-12 lg:h-[calc(100vh-6rem)] lg:flex lg:flex-col">
             <div className="flex items-center gap-2 mb-6">
               <span className="w-2 h-6 bg-orange-500 rounded-full"></span>
@@ -30,8 +38,7 @@ export const Home: FC<{ latestBatch: CrawlBatch, histories: TrendingHistoryWithT
 
             <ul className="space-y-4 lg:flex-1 lg:overflow-y-auto">
                 {histories.map((history, index) => (
-                  <li key={history.topicId} className="group flex gap-4 items-center">
-                    {/* 数字索引：保持极简感 */}
+                  <li key={history.id} className="group flex gap-4 items-center">
                     <span className="text-xs font-mono text-slate-300 mt-1 group-hover:text-orange-400 transition-colors">
                       {(index + 1).toString().padStart(2, '0')}
                     </span>
@@ -45,7 +52,7 @@ export const Home: FC<{ latestBatch: CrawlBatch, histories: TrendingHistoryWithT
                     </a>
 
                     <span className="group-hover:text-orange-400 text-slate-400">
-                      {history.hotScore}
+                      {history.heatAtCrawl || '-'}
                     </span>
                   </li>
                 ))}
@@ -53,41 +60,27 @@ export const Home: FC<{ latestBatch: CrawlBatch, histories: TrendingHistoryWithT
 
               <div className="mt-8 pt-6 border-t border-slate-100 hidden lg:block">
                 <p className="text-[12px] text-slate-400 leading-relaxed">
-                  {/* 数据每 15 分钟更新一次<br /> */}
                   数据源自微博
                 </p>
               </div>
             </aside>
 
-          {/* 右侧：文章详情模块 */}
-          <main className="min-w-0"> {/* min-w-0 防止 grid 内容溢出 */}
-            <article className="max-w-3xl md:max-w-full"> {/* 限制文章最大宽度，保证阅读体验 */}
-              {/* 文章页眉 */}
+          <main className="min-w-0">
+            <article className="max-w-3xl md:max-w-full">
               <header className="mb-12">
-                {/* <div className="flex items-center gap-2 mb-6 text-sm text-slate-400">
-                  <span>微博平台</span>
-                  <span>/</span>
-                  <span>深度精选</span>
-                </div> */}
-
                 <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-8 leading-[1.2]">
-                  {latestBatch.aiTitle.replace('## ', '')}
+                  {latestBatch.aiSummary?.replace('## ', '') || '热榜分析'}
                 </h1>
 
                 <div className="flex items-center justify-between pb-8 border-b border-slate-100">
                   <div className="flex items-center gap-3">
-                    {/* <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center">
-                      <span className="text-lg">🤖</span>
-                    </div> */}
                     <div>
-                      {/* <div className="text-sm font-bold text-slate-900">AI 智能分析助手</div> */}
-                      <div className="text-xs text-slate-400">发布于 {formatTime(latestBatch.createdAt, 'relative')}</div>
+                      <div className="text-xs text-slate-400">发布于 {formatTime(latestBatch.startedAt, 'relative')}</div>
                     </div>
                   </div>
                 </div>
               </header>
 
-              {/* 正文内容 */}
               <section
                 className="prose prose-slate prose-lg max-w-none 
                 prose-headings:font-bold prose-headings:tracking-tight
@@ -98,7 +91,6 @@ export const Home: FC<{ latestBatch: CrawlBatch, histories: TrendingHistoryWithT
                 dangerouslySetInnerHTML={{ __html: htmlContent }}
               />
 
-              {/* 底部互动或免责 */}
               <footer className="mt-24 py-12 border-t border-slate-100">
                 <div className="bg-slate-50 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6">
                   <div className="text-center md:text-left">

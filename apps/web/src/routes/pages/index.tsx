@@ -16,7 +16,10 @@ pages.use('*', async (c, next) => {
 
 pages.get('/', async (c) => {
   const latestBatch = await crawlBatchService.getLatestBatch()
-  const histories = await trendingHistoryService.getHistoriesWithTopicByBatchId(latestBatch.batchId)
+  if (!latestBatch) {
+    return c.html(<Home latestBatch={null} histories={[]} />)
+  }
+  const histories = await trendingHistoryService.getHistoriesWithTopicByBatchId(latestBatch.id)
   return c.html(<Home latestBatch={latestBatch} histories={histories} />)
 })
 

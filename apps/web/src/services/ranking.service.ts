@@ -1,5 +1,4 @@
-import { crawlBatchRepository } from '@/models/crawl-batch.model'
-import { trendingHistoryRepository } from '@/models/trending-history.model'
+import { crawlBatchRepository, trendingHistoryRepository } from '@trending/db'
 import { generateMockTrendingData } from '@/utils/mock-data'
 import { PLATFORM_CONFIGS, PlatformKey } from '@/types/platform.type'
 
@@ -24,22 +23,21 @@ export const rankingService = {
   getAllPlatformTrending: async (): Promise<PlatformTrending[]> => {
     const result: PlatformTrending[] = []
 
-    const latestBatch = await crawlBatchRepository.getLatestBatch()
+    const latestBatch = await crawlBatchRepository.findLatest()
 
     if (latestBatch) {
-      // Fetch Weibo data from database
-      const weiboHistories = await trendingHistoryRepository.getHistoriesWithTopicByBatchIdAndSource(
-        latestBatch.batchId,
+      const weiboHistories = await trendingHistoryRepository.getWithTopicByBatchIdAndSource(
+        latestBatch.id,
         'weibo'
       )
 
       const weiboItems: TrendingItem[] = weiboHistories
-        .filter((h) => h.rank !== null)
-        .map((h) => ({
-          rank: h.rank as number,
-          title: h.topicTitle,
-          hotScore: h.hotScore.toString(),
-          url: `https://s.weibo.com${h.topicUrl}`
+        .filter((h: any) => h.rank !== null)
+        .map((h: any) => ({
+          rank: h.rank,
+          title: h.topicTitle || h.topic_title,
+          hotScore: h.heatAtCrawl?.toString() || h.heat_at_crawl?.toString() || '0',
+          url: `https://s.weibo.com${h.topicUrl || h.topic_url}`
         }))
 
       result.push({
@@ -48,19 +46,18 @@ export const rankingService = {
         items: weiboItems
       })
 
-      // Fetch Hupu data from database
-      const hupuHistories = await trendingHistoryRepository.getHistoriesWithTopicByBatchIdAndSource(
-        latestBatch.batchId,
+      const hupuHistories = await trendingHistoryRepository.getWithTopicByBatchIdAndSource(
+        latestBatch.id,
         'hupu'
       )
 
       const hupuItems: TrendingItem[] = hupuHistories
-        .filter((h) => h.rank !== null)
-        .map((h) => ({
-          rank: h.rank as number,
-          title: h.topicTitle,
-          hotScore: h.hotScore.toString(),
-          url: h.topicUrl
+        .filter((h: any) => h.rank !== null)
+        .map((h: any) => ({
+          rank: h.rank,
+          title: h.topicTitle || h.topic_title,
+          hotScore: h.heatAtCrawl?.toString() || h.heat_at_crawl?.toString() || '0',
+          url: h.topicUrl || h.topic_url
         }))
 
       result.push({

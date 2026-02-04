@@ -1,7 +1,7 @@
 
 import { PlaywrightCrawler, Dataset } from 'crawlee';
 
-export async function runWeiboCrawler() {
+export async function runWeiboCrawler(batchId: string) {
 
   // CheerioCrawler crawls the web using HTTP requests
   // and parses HTML using the Cheerio library.
@@ -20,7 +20,7 @@ export async function runWeiboCrawler() {
     ],
     // Use the requestHandler to process each of the crawled pages.
     async requestHandler({ sendRequest, request, page, enqueueLinks, log }) {
-      page.on('console', (msg) => log.info(msg.text()))
+      page.on('console', (msg) => log.info(`浏览器日志: ${msg.text()}`))
       await page.waitForSelector('#pl_top_realtimehot tr td')
       const trendRowsLocator = page.locator('#pl_top_realtimehot tr')
       const trendingTopics = await trendRowsLocator.evaluateAll((rows) => {
@@ -37,13 +37,14 @@ export async function runWeiboCrawler() {
               return null
             }
             const link = cells[1].querySelector('a')?.href
-            return {
+            const result = {
               rank: Number(rankText),
               title: title,
               hotValue: Number(hotValueParts[hotValueParts.length - 1]),
               source: 'weibo',
               url: link,
-            };
+            }
+            return result;
           } catch (error) {
             console.error('浏览器日志:', error);
             return null

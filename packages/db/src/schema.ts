@@ -43,12 +43,20 @@ CREATE TABLE IF NOT EXISTS trending_history (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 报告归档表
+CREATE TABLE IF NOT EXISTS report_archive (
+  id SERIAL PRIMARY KEY,
+  batch_id VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 索引
 CREATE INDEX IF NOT EXISTS idx_trending_topics_platform ON trending_topics(platform);
 CREATE INDEX IF NOT EXISTS idx_trending_topics_created_at ON trending_topics(created_at);
 CREATE INDEX IF NOT EXISTS idx_crawl_batches_platform ON crawl_batches(platform);
 CREATE INDEX IF NOT EXISTS idx_crawl_batches_started_at ON crawl_batches(started_at);
 CREATE INDEX IF NOT EXISTS idx_trending_history_batch ON trending_history(batch_id);
+CREATE INDEX IF NOT EXISTS idx_report_archive_batch_id ON report_archive(batch_id);
 `
 
 export async function initSchema(): Promise<void> {
