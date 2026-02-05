@@ -24,13 +24,11 @@ CREATE TABLE IF NOT EXISTS crawl_batches (
 -- 热榜话题表
 CREATE TABLE IF NOT EXISTS trending_topics (
   id SERIAL PRIMARY KEY,
-  platform VARCHAR(50) NOT NULL,
-  title VARCHAR(500) NOT NULL,
-  url VARCHAR(1000) NOT NULL,
-  heat VARCHAR(100),
-  metadata JSONB,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE(platform, url)
+  source VARCHAR(50) NOT NULL,
+  unique_key TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  url TEXT NOT NULL,
+  first_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 话题历史表（关联批次）

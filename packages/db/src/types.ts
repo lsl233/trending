@@ -2,15 +2,6 @@ export type Platform = 'weibo' | 'zhihu' | 'hupu' | 'douyin' | 'bilibili' | 'xia
 
 export type CrawlBatchStatus = 'pending' | 'running' | 'completed' | 'failed'
 
-export interface PlatformEntity {
-  id: number
-  name: string
-  display_name: string
-  color: string
-  icon: string
-  created_at: Date
-}
-
 export interface CrawlBatch {
   id: number
   platform: Platform
@@ -24,12 +15,18 @@ export interface CrawlBatch {
 
 export interface TrendingTopic {
   id: number
-  platform: Platform
+  source: string
+  uniqueKey: string
   title: string
   url: string
-  heat?: string
-  metadata?: Record<string, unknown>
-  created_at: Date
+  firstSeenAt: Date
+}
+
+export interface InsertTrendingTopic {
+  source: string
+  uniqueKey: string
+  title: string
+  url: string
 }
 
 export interface TrendingHistory {
@@ -43,7 +40,7 @@ export interface TrendingHistory {
 
 export interface TrendingHistoryWithTopic extends TrendingHistory {
   topicTitle: string
-  topicSource: Platform
+  topicSource: string
   topicUrl: string
 }
 
@@ -51,37 +48,4 @@ export interface ReportArchive {
   id: number
   batch_id: string
   created_at: Date
-}
-
-export interface InsertPlatform {
-  name: string
-  display_name: string
-  color: string
-  icon: string
-}
-
-export interface InsertCrawlBatch {
-  platform: Platform
-  status?: CrawlBatchStatus
-}
-
-export interface InsertTrendingTopic {
-  platform: Platform
-  title: string
-  url: string
-  heat?: string
-  metadata?: Record<string, unknown>
-}
-
-export interface InsertTrendingHistory {
-  topic_id: number
-  batch_id: number
-  rank: number
-  heat_at_crawl?: string
-}
-
-export interface UpdateTrendingTopic {
-  title?: string
-  heat?: string
-  metadata?: Record<string, unknown>
 }

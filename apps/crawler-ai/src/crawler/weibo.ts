@@ -1,10 +1,15 @@
+import { PlaywrightCrawler } from 'crawlee'
+import { trendingTopicRepository, reportArchiveRepository } from '@trending/db'
 
-import { PlaywrightCrawler, Dataset } from 'crawlee';
+interface WeiboTopic {
+  rank: number
+  title: string
+  hotValue: number
+  source: string
+  url: string
+}
 
 export async function runWeiboCrawler(batchId: string) {
-
-  // CheerioCrawler crawls the web using HTTP requests
-  // and parses HTML using the Cheerio library.
   const crawler = new PlaywrightCrawler({
     preNavigationHooks: [
       async ({ request, page }) => {
@@ -15,17 +20,16 @@ export async function runWeiboCrawler(batchId: string) {
             domain: '.weibo.com',
             path: '/',
           },
-        ]);
+        ])
       }
     ],
-    // Use the requestHandler to process each of the crawled pages.
     async requestHandler({ sendRequest, request, page, enqueueLinks, log }) {
       page.on('console', (msg) => log.info(`浏览器日志: ${msg.text()}`))
       await page.waitForSelector('#pl_top_realtimehot tr td')
       const trendRowsLocator = page.locator('#pl_top_realtimehot tr')
-      const trendingTopics = await trendRowsLocator.evaluateAll((rows) => {
+      const trendingTopics: WeiboTopic[] = (await trendRowsLocator.evaluateAll((rows) => {
         return rows.map(row => {
-          const cells = row.querySelectorAll('td');
+          const cells = row.querySelectorAll('td')
           try {
             const rankText = cells[0]?.innerText.trim()
             const fullTitleText = cells[1]?.innerText.trim()
@@ -37,6 +41,7 @@ export async function runWeiboCrawler(batchId: string) {
               return null
             }
             const link = cells[1].querySelector('a')?.href
+            if (!link) return null
             const result = {
               rank: Number(rankText),
               title: title,
@@ -44,25 +49,40 @@ export async function runWeiboCrawler(batchId: string) {
               source: 'weibo',
               url: link,
             }
-            return result;
+            return result
           } catch (error) {
-            console.error('浏览器日志:', error);
+            console.error('浏览器日志:', error)
             return null
           }
         }).filter(Boolean)
-      })
+      })).filter((t): t is WeiboTopic => t !== null)
 
-      console.log(trendingTopics, 'trendingTopics')
+      console.log(`爬取到 ${trendingTopics.length} 条微博话题`)
+
+      let insertedCount = 0
+      for (const topic of trendingTopics) {
+        try {
+          const { topic: savedTopic } = await trendingTopicRepository.upsert({
+            source: topic.source,
+            uniqueKey: topic.url,
+            title: topic.title,
+            url: topic.url
+          })
+          console.log(`已保存: ${savedTopic.title}`)
+          insertedCount++
+        } catch (error) {
+          console.error(`保存失败: ${topic.title}`, error)
+        }
+      }
+
+      console.log(`成功保存 ${insertedCount} 条话题到数据库`)
     },
-    // headless: false,
-
-    // Let's limit our crawls to make our tests shorter and safer.
     maxRequestsPerCrawl: 50,
+  })
 
-  });
-
-  // Add first URL to the queue and start the crawl.
   await crawler.run([{
     url: 'https://s.weibo.com/top/summary?cate=realtimehot'
-  }]);
+  }])
+
+  console.log('微博爬虫执行完成')
 }

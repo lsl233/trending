@@ -1,3 +1,1 @@
-import type { TrendingTopic, InsertTrendingTopic, UpdateTrendingTopic } from '@trending/db/types'
-
-export type { TrendingTopic, InsertTrendingTopic, UpdateTrendingTopic }
+export type { TrendingTopic, InsertTrendingTopic } from '@trending/db/types'

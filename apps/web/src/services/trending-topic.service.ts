@@ -1,5 +1,5 @@
 import { trendingTopicRepository } from '@trending/db'
-import type { TrendingTopic, InsertTrendingTopic, UpdateTrendingTopic } from '@trending/db/types'
+import type { TrendingTopic, InsertTrendingTopic } from '@trending/db/types'
 
 export const trendingTopicService = {
   getAllTopics: async (): Promise<TrendingTopic[]> => {
@@ -10,20 +10,20 @@ export const trendingTopicService = {
     return trendingTopicRepository.findById(id)
   },
 
-  getTopicByUrl: async (url: string): Promise<TrendingTopic | undefined> => {
-    return trendingTopicRepository.findByUrl(url)
+  getTopicByUniqueKey: async (uniqueKey: string): Promise<TrendingTopic | undefined> => {
+    return trendingTopicRepository.findByUniqueKey(uniqueKey)
   },
 
-  getTopicsByPlatform: async (platform: string): Promise<TrendingTopic[]> => {
-    return trendingTopicRepository.findByPlatform(platform)
+  getTopicsBySource: async (source: string): Promise<TrendingTopic[]> => {
+    return trendingTopicRepository.findBySource(source)
   },
 
-  createTopic: async (dto: InsertTrendingTopic): Promise<TrendingTopic> => {
-    return trendingTopicRepository.create(dto)
+  insertTopic: async (dto: InsertTrendingTopic): Promise<TrendingTopic> => {
+    return trendingTopicRepository.insert(dto)
   },
 
-  updateTopic: async (id: number, dto: UpdateTrendingTopic): Promise<TrendingTopic | undefined> => {
-    return trendingTopicRepository.update(id, dto)
+  upsertTopic: async (dto: InsertTrendingTopic): Promise<{ created: boolean; topic: TrendingTopic }> => {
+    return trendingTopicRepository.upsert(dto)
   },
 
   deleteTopic: async (id: number): Promise<boolean> => {
@@ -32,9 +32,5 @@ export const trendingTopicService = {
 
   getLatestTopics: async (limit: number = 50): Promise<TrendingTopic[]> => {
     return trendingTopicRepository.getLatest(limit)
-  },
-
-  getTopicsByBatch: async (batchId: number): Promise<TrendingTopic[]> => {
-    return trendingTopicRepository.getByBatch(batchId)
   }
 }
