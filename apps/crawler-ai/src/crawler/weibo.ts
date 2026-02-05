@@ -1,5 +1,5 @@
 import { PlaywrightCrawler } from 'crawlee'
-import { trendingTopicRepository, reportArchiveRepository } from '@trending/db'
+import { trendingTopicRepository, reportArchiveRepository, trendingHistoryRepository } from '@trending/db'
 
 interface WeiboTopic {
   rank: number
@@ -9,7 +9,7 @@ interface WeiboTopic {
   url: string
 }
 
-export async function runWeiboCrawler(batchId: string) {
+export async function runWeiboCrawler(batchId: number) {
   const crawler = new PlaywrightCrawler({
     preNavigationHooks: [
       async ({ request, page }) => {
@@ -68,10 +68,20 @@ export async function runWeiboCrawler(batchId: string) {
             title: topic.title,
             url: topic.url
           })
-          console.log(`已保存: ${savedTopic.title}`)
+          const insertedHistory = await trendingHistoryRepository.insert({
+            topicId: savedTopic.id,
+            batchId: Number(batchId),
+            rank: topic.rank,
+            hotScore: topic.hotValue,
+            hotValueDisplay: topic.hotValue.toString(),
+            metrics: JSON.stringify({
+              hotValue: topic.hotValue,
+            })
+          })
+          console.log(`已保存: `, savedTopic, insertedHistory)
           insertedCount++
         } catch (error) {
-          console.error(`保存失败: ${topic.title}`, error)
+          console.error(`保存失败: `, topic, error)
         }
       }
 

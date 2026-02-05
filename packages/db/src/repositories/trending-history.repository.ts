@@ -1,48 +1,22 @@
 import { getSql } from '../connection'
-import { TrendingHistoryWithTopic } from '../types'
+import { InsertTrendingHistory, TrendingHistory, TrendingHistoryWithTopic } from '../types'
 
 export const trendingHistoryRepository = {
-  getWithTopicByBatchId: async (batchId: number): Promise<TrendingHistoryWithTopic[]> => {
+  insertMany: async (dto: InsertTrendingHistory[]): Promise<void> => {
     const sql = getSql()
-    const rows = await sql`
-      SELECT h.*, t.title as topic_title, t.platform as topic_source, t.url as topic_url
-      FROM trending_history h
-      JOIN trending_topics t ON h.topic_id = t.id
-      WHERE h.batch_id = ${batchId}
-      ORDER BY h.rank ASC
+    await sql`
+      INSERT INTO trending_history (topic_id, hot_score, hot_value_display, rank,  batch_id, metrics)
+      VALUES ${dto.map((h) => `(${h.topicId}, ${h.hotScore}, ${h.hotValueDisplay}, ${h.rank}, ${h.batchId}, ${h.metrics})`)}
     `
-    return rows.map((r: any) => ({
-      id: r.id,
-      topicId: r.topic_id,
-      batchId: r.batch_id,
-      rank: r.rank,
-      heatAtCrawl: r.heat_at_crawl,
-      createdAt: r.created_at,
-      topicTitle: r.topic_title,
-      topicSource: r.topic_source,
-      topicUrl: r.topic_url
-    }))
   },
-
-  getWithTopicByBatchIdAndSource: async (batchId: number, source: string): Promise<TrendingHistoryWithTopic[]> => {
+  insert: async (dto: InsertTrendingHistory): Promise<TrendingHistory> => {
     const sql = getSql()
-    const rows = await sql`
-      SELECT h.*, t.title as topic_title, t.platform as topic_source, t.url as topic_url
-      FROM trending_history h
-      JOIN trending_topics t ON h.topic_id = t.id
-      WHERE h.batch_id = ${batchId} AND t.platform = ${source}
-      ORDER BY h.rank ASC
-    `
-    return rows.map((r: any) => ({
-      id: r.id,
-      topicId: r.topic_id,
-      batchId: r.batch_id,
-      rank: r.rank,
-      heatAtCrawl: r.heat_at_crawl,
-      createdAt: r.created_at,
-      topicTitle: r.topic_title,
-      topicSource: r.topic_source,
-      topicUrl: r.topic_url
-    }))
-  }
+    const result = await sql`
+      INSERT INTO trending_history (topic_id, hot_score, hot_value_display, rank, batch_id, metrics)
+      VALUES (${dto.topicId}, ${dto.hotScore}, ${dto.hotValueDisplay}, ${dto.rank}, ${dto.batchId}, ${dto.metrics})
+      RETURNING *
+    ` as unknown as TrendingHistory[]
+    console.log('Inserted trending history:', result)
+    return result[0]
+  },
 }

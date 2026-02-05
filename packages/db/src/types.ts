@@ -34,8 +34,19 @@ export interface TrendingHistory {
   topicId: number
   batchId: number
   rank: number
-  heatAtCrawl?: string
+  hotScore: number
+  hotValueDisplay: string
+  metrics: string
   createdAt: Date
+}
+
+export interface InsertTrendingHistory {
+  topicId: number
+  batchId: number
+  rank: number
+  hotScore: number
+  hotValueDisplay: string
+  metrics: string
 }
 
 export interface TrendingHistoryWithTopic extends TrendingHistory {
